@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Comissão</title>
+  <style>
+    :root{
+      --bg:#0f172a;--panel:#111827;--line:#d1d5db;--muted:#6b7280;--text:#111827;
+      --text-light:#f8fafc;--accent:#2563eb;--ok:#16a34a;--danger:#dc2626;--shadow:0 10px 25px rgba(0,0,0,.12);--radius:18px
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#eaf2ff 0%,#f8fbff 100%);color:var(--text)}
+    .app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+    aside{background:linear-gradient(180deg,var(--bg),#172554);color:var(--text-light);padding:20px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+    .brand{font-size:22px;font-weight:700;margin-bottom:18px;line-height:1.2}
+    .brand small{display:block;font-size:12px;color:#bfdbfe;font-weight:400;margin-top:6px}
+    .nav-btn{width:100%;text-align:left;border:none;background:rgba(255,255,255,.08);color:#fff;padding:12px 14px;border-radius:14px;margin:6px 0;cursor:pointer;font-size:14px}
+    .nav-btn.active,.nav-btn:hover{background:rgba(255,255,255,.18)}
+    main{padding:22px;overflow:auto}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+    .title{font-size:28px;font-weight:700;margin:0}
+    .subtitle{color:var(--muted);margin-top:4px;font-size:14px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    button,.btn{border:none;border-radius:12px;padding:10px 14px;cursor:pointer;background:var(--accent);color:#fff;font-weight:700}
+    .btn-secondary{background:#334155}
+    .btn-light{background:#e2e8f0;color:#0f172a}
+    .btn-green{background:var(--ok)}
+    .btn-danger{background:var(--danger)}
+    .btn-outline{background:#fff;color:#0f172a;border:1px solid var(--line)}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+    .card{background:#fff;border:1px solid #e5e7eb;box-shadow:var(--shadow);border-radius:var(--radius);padding:16px}
+    .span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}.span-3{grid-column:span 3}
+    .card h3{margin:0 0 12px 0;font-size:18px}
+    .muted{color:var(--muted)}
+    label{display:block;font-size:13px;margin-bottom:6px;color:#334155;font-weight:700}
+    input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;font-size:14px}
+    .field-row{display:grid;grid-template-columns:repeat(12,1fr);gap:10px;margin-bottom:10px}
+    .field-row>div{grid-column:span 12}.field-row.cols-2>div{grid-column:span 6}.field-row.cols-3>div{grid-column:span 4}.field-row.cols-4>div{grid-column:span 3}.field-row.cols-5>div{grid-column:span-auto}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .chip{background:#eff6ff;color:#1d4ed8;padding:8px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{padding:10px 8px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
+    th{color:#334155;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+    .kpi{padding:16px;border-radius:18px;background:linear-gradient(135deg,#eff6ff,#fff);border:1px solid #dbeafe}
+    .kpi .value{font-size:28px;font-weight:700;margin:6px 0 4px}
+    .calendar-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+    .weekday{text-align:center;font-size:12px;font-weight:700;color:#475569;padding:6px 0}
+    .day{min-height:105px;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:8px;cursor:pointer;position:relative;overflow:hidden}
+    .day:hover{background:#f8fbff}.day.other{opacity:.35;background:#f8fafc}.day .num{font-weight:700;color:#0f172a;margin-bottom:6px}
+    .badge-count{display:inline-block;background:#dbeafe;color:#1d4ed8;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;margin-bottom:6px}
+    .mini-list{display:flex;flex-direction:column;gap:4px}.mini-item{font-size:11px;padding:4px 6px;border-radius:10px;background:#eff6ff;color:#1e3a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    dialog{border:none;border-radius:20px;width:min(920px,96vw);box-shadow:0 40px 80px rgba(0,0,0,.25);padding:0}
+    dialog::backdrop{background:rgba(15,23,42,.58)}
+    .modal-head{padding:16px 18px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center}
+    .modal-body{padding:18px}
+    .range-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:end}
+    .hidden{display:none !important}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+    .small{font-size:12px}.right{text-align:right}
+    .pill{display:inline-block;padding:5px 8px;border-radius:999px;background:#f1f5f9;font-size:12px;font-weight:700}
+    .section{display:none}.section.active{display:block}
+    .two-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .three-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+    .alert-info{background:#dbeafe;color:#1e40af;padding:12px;border-radius:12px;margin-bottom:12px;font-size:13px}
+    @media (max-width: 1200px){
+      .three-cols{grid-template-columns:1fr}
+    }
+    @media (max-width: 1000px){
+      .app{grid-template-columns:1fr}aside{position:static;height:auto}
+      .span-8,.span-6,.span-4,.span-3{grid-column:span 12}
+      .two-cols{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">Sistema de Comissão<small>SSI, Mais Saúde e Atendimento na recepção</small></div>
+    <button class="nav-btn active" data-section="dashboard">Dashboard</button>
+    <button class="nav-btn" data-section="lancamentos">Lançamentos</button>
+    <button class="nav-btn" data-section="atendentes">Atendentes</button>
+    <button class="nav-btn" data-section="configuracoes">Configurações</button>
+    <button class="nav-btn" data-section="dados">Salvar / JSON</button>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1 class="title">Comissão por Indicação</h1>
+        <div class="subtitle">Cálculo cumulativo por faixa com tabelas separadas para SSI, Mais Saúde e Atendimento na recepção.</div>
+      </div>
+      <div class="actions">
+        <button class="btn-outline" id="btnQuickExport">Exportar JSON</button>
+        <button class="btn-light" id="btnResetDemo">Carregar exemplo</button>
+      </div>
+    </div>
+
+    <section id="dashboard" class="section active">
+      <div class="grid">
+        <div class="card span-12">
+          <h3>Filtros do Dashboard</h3>
+          <div class="field-row cols-4">
+            <div><label>Mês de referência</label><input type="month" id="dashMonth"></div><div><label>Dia específico</label><input type="date" id="dashDay"></div>
+            <div><label>Nome da atendente</label><select id="dashSellerFilter"><option value="">Todas</option></select></div>
+            <div><label>Tipo</label><select id="dashTypeFilter"><option value="">Todos</option><option value="ssi">SSI</option><option value="mais">Mais Saúde</option><option value="geap_normal">Atendimento na recepção</option></select></div>
+            <div class="toolbar"><button id="applyDashboardFilters">Aplicar filtro</button><button class="btn-outline" id="clearDashboardFilters">Limpar</button></div>
+          </div>
+        </div>
+
+        <div class="span-3 kpi"><div class="muted">Atendimentos no filtro</div><div class="value" id="kpiAttendances">0</div></div>
+        <div class="span-3 kpi"><div class="muted">Atendentes no filtro</div><div class="value" id="kpiSellers">0</div></div>
+        <div class="span-3 kpi"><div class="muted">Base a pagar</div><div class="value" id="kpiBase">R$ 0,00</div></div>
+        <div class="span-3 kpi"><div class="muted">Total geral</div><div class="value" id="kpiTotal">R$ 0,00</div></div>
+
+        <div class="card span-12">
+          <h3>Resumo por Atendente e Tipo</h3>
+          <div style="overflow:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Atendente</th>
+                  <th>Tipo</th>
+                  <th>Quantidade</th>
+                  <th>Base</th>
+                  <th>% bônus atendente</th>
+                  <th>Valor bônus atendente</th>
+                  <th>% bônus clínica</th>
+                  <th>Valor bônus clínica</th>
+                  <th>Total a pagar</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card span-12">
+          <h3>Detalhe do cálculo da base</h3>
+          <div style="overflow:auto">
+            <table>
+              <thead><tr><th>Atendente</th><th>Tipo</th><th>Quantidade</th><th>Cálculo cumulativo</th></tr></thead>
+              <tbody id="dashboardCalcBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lancamentos" class="section">
+      <div class="grid">
+        <div class="card span-12">
+          <div class="calendar-header">
+            <div><h3 style="margin:0">Calendário de Atendimentos</h3></div>
+            <div class="toolbar">
+              <button class="btn-outline" id="prevMonth">◀ Mês anterior</button>
+              <input type="month" id="calendarMonthPicker">
+              <button class="btn-outline" id="nextMonth">Próximo mês ▶</button>
+            </div>
+          </div>
+          <div class="calendar-grid" id="calendarWeekdays"></div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <div class="card span-12">
+          <h3>Lista de lançamentos</h3>
+          <div class="field-row cols-4">
+            <div><label>Filtrar por mês</label><input type="month" id="entriesMonthFilter"></div><div><label>Filtrar por dia</label><input type="date" id="entriesDayFilter"></div>
+            <div><label>Filtrar por atendente</label><select id="entriesSellerFilter"><option value="">Todas</option></select></div>
+            <div><label>Filtrar por tipo</label><select id="entriesTypeFilter"><option value="">Todos</option><option value="ssi">SSI</option><option value="mais">Mais Saúde</option><option value="geap_normal">Atendimento na recepção</option></select></div>
+            <div class="toolbar"><button id="applyEntriesFilters">Filtrar</button><button class="btn-outline" id="clearEntriesFilters">Limpar</button></div>
+          </div>
+          <div style="overflow:auto">
+            <table>
+              <thead><tr><th>Data</th><th>Atendente</th><th>Tipo</th><th>Nome do indicado / Qtd</th><th class="right">Ações</th></tr></thead>
+              <tbody id="entriesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="atendentes" class="section">
+      <div class="grid">
+        <div class="card span-4">
+          <h3>Cadastro de Atendente / Atendente</h3>
+          <div class="field-row"><div><label>Nome</label><input type="text" id="sellerName" placeholder="Ex: Maria Souza"></div></div>
+          <div class="field-row cols-2">
+            <div><label>Telefone</label><input type="text" id="sellerPhone" placeholder="Opcional"></div>
+            <div><label>Ativa?</label><select id="sellerActive"><option value="true">Sim</option><option value="false">Não</option></select></div>
+          </div>
+          <button id="saveSeller">Salvar atendente</button>
+          <div class="chips" id="sellerCountChip"></div>
+        </div>
+
+        <div class="card span-8">
+          <h3>Atendentes cadastradas</h3>
+          <div style="overflow:auto">
+            <table>
+              <thead><tr><th>Nome</th><th>Telefone</th><th>Status</th><th class="right">Ações</th></tr></thead>
+              <tbody id="sellersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="configuracoes" class="section">
+      <div class="grid">
+        <div class="card span-12">
+          <div class="three-cols">
+            <div>
+              <h3>Tabela SSI</h3>
+              <div id="ssiRanges"></div>
+              <button class="btn-light" id="addSsiRange">+ Adicionar faixa SSI</button>
+            </div>
+            <div>
+              <h3>Tabela Mais Saúde</h3>
+              <div id="maisRanges"></div>
+              <button class="btn-light" id="addMaisRange">+ Adicionar faixa Mais Saúde</button>
+            </div>
+            <div>
+              <h3>Tabela Atendimento na recepção</h3>
+              <div class="alert-info">💡 Valor por quantidade total e diária</div>
+              <div id="geapRanges"></div>
+              <button class="btn-light" id="addGeapRange">+ Adicionar faixa GEAP</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card span-6">
+          <h3>Bônus por total da clínica no mês</h3>
+          <div class="alert-info">⚠️ Aplicado SOMENTE para Atendimento na recepção</div>
+          <div id="clinicBonusRanges"></div>
+          <button class="btn-light" id="addClinicRange">+ Adicionar faixa clínica</button>
+        </div>
+
+        <div class="card span-6">
+          <h3>Bônus por atendente no mês</h3>
+          <div id="sellerBonusRanges"></div>
+          <button class="btn-light" id="addSellerRange">+ Adicionar faixa atendente</button>
+        </div>
+
+        <div class="card span-12">
+          <button class="btn-green" id="saveSettings">Salvar configurações</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="dados" class="section">
+      <div class="grid">
+        <div class="card span-12">
+          <h3>☁️ Banco de Dados na Nuvem (Supabase)</h3>
+          <div class="alert-info">
+            <strong>Configure uma vez, use em qualquer PC!</strong><br>
+            1. Crie uma conta gratuita em <a href="https://supabase.com" target="_blank">supabase.com</a><br>
+            2. Crie um novo projeto<br>
+            3. Vá em Settings → API → copie a URL e a anon key<br>
+            4. Cole abaixo e clique em "Conectar"
+          </div>
+          <div class="field-row cols-2">
+            <div>
+              <label>Supabase URL</label>
+              <input type="text" id="supabaseUrl" placeholder="https://seu-projeto.supabase.co">
+            </div>
+            <div>
+              <label>Supabase Anon Key</label>
+              <input type="password" id="supabaseKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+            </div>
+          </div>
+          <div class="toolbar">
+            <button id="connectSupabase" class="btn-green">🔌 Conectar ao Banco</button>
+            <button id="disconnectSupabase" class="btn-danger">❌ Desconectar</button>
+            <span id="connectionStatus" class="pill" style="margin-left:10px">Desconectado</span>
+          </div>
+          <div class="toolbar" style="margin-top:10px">
+            <button id="saveToCloud" class="btn-green" disabled>☁️ Salvar na Nuvem</button>
+            <button id="loadFromCloud" class="btn-outline" disabled>📥 Carregar da Nuvem</button>
+            <button id="autoSyncToggle" class="btn-outline" disabled>🔄 Auto-Sync: OFF</button>
+          </div>
+        </div>
+        
+        <div class="card span-6">
+          <h3>Backup e restauração (JSON)</h3>
+          <div class="field-row">
+            <div class="toolbar">
+              <button id="exportJson">Exportar JSON</button>
+              <label class="btn btn-secondary" for="importJsonFile" style="display:inline-flex;align-items:center">Importar JSON</label>
+              <input type="file" id="importJsonFile" accept=".json" class="hidden">
+            </div>
+          </div>
+          <textarea id="jsonPreview" rows="12"></textarea>
+        </div>
+        
+        <div class="card span-6">
+          <h3>📊 Google Sheets</h3>
+          <div class="alert-info">
+            <strong>Como usar:</strong><br>
+            1. Clique em "Exportar para Google Sheets"<br>
+            2. Copie os dados gerados abaixo<br>
+            3. Cole em uma planilha Google<br>
+            4. Para importar: copie da planilha e cole no campo abaixo
+          </div>
+          <div class="toolbar" style="margin-bottom:10px">
+            <button id="exportToSheets" class="btn-green">📤 Exportar para Sheets</button>
+            <button id="importFromSheets" class="btn-outline">📥 Importar do Sheets</button>
+          </div>
+          <textarea id="sheetsData" rows="8" placeholder="Cole aqui os dados da planilha Google..."></textarea>
+        </div>
+        
+        <div class="card span-12">
+          <h3>Resumo dos dados</h3>
+          <div class="chips" id="dataStats"></div>
+          <button class="btn-danger" id="clearAllData">Apagar tudo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dayModal">
+  <div class="modal-head">
+    <div><strong id="modalDateTitle">Lançamentos do dia</strong></div>
+    <button class="btn-outline" id="closeModal">Fechar</button>
+  </div>
+  <div class="modal-body">
+    <div class="field-row cols-5" id="entryFormRow">
+      <div><label>Data</label><input type="date" id="entryDate"></div>
+      <div><label>Atendente</label><select id="entrySeller"></select></div>
+      <div><label>Tipo</label><select id="entryTipo"><option value="ssi">SSI</option><option value="mais">Mais Saúde</option><option value="geap_normal">Atendimento na recepção</option></select></div>
+      <div id="indicatedNameField"><label>Nome do indicado</label><input type="text" id="entryIndicatedName" placeholder="Nome completo"></div>
+      <div id="quantityField" class="hidden"><label>Quantidade</label><input type="number" id="entryQuantity" placeholder="Ex: 200" min="1" value="1"></div>
+    </div>
+    <div class="toolbar" style="margin-bottom:14px"><button id="saveEntry">Salvar atendimento</button></div>
+    <div style="overflow:auto">
+      <table>
+        <thead><tr><th>Atendente</th><th>Tipo</th><th>Nome / Qtd</th><th class="right">Ações</th></tr></thead>
+        <tbody id="dayEntriesBody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;text-align:right"><strong>Total do dia: <span id="dayTotalValue">R$ 0,00</span></strong></div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'comissao_geap_normal_v1';
+  const SUPABASE_CONFIG_KEY = 'supabase_config_v1';
+  
+  // Variáveis do Supabase
+  let supabaseClient = null;
+  let supabaseConfig = null;
+  let autoSyncEnabled = false;
+  let autoSyncInterval = null;
+
+  const defaultState = () => ({
+    sellers: [],
+    entries: [],
+    settings: {
+      ssiRanges: [
+        { min: 1, max: 5, value: 10 },
+        { min: 6, max: 10, value: 20 },
+        { min: 11, max: 9999, value: 30 }
+      ],
+      maisRanges: [
+        { min: 1, max: 5, value: 12 },
+        { min: 6, max: 10, value: 22 },
+        { min: 11, max: 9999, value: 32 }
+      ],
+      geapRanges: [
+        { min: 1, max: 100, value: 0.50 },
+        { min: 101, max: 300, value: 0.75 },
+        { min: 301, max: 9999, value: 1.00 }
+      ],
+      clinicBonusRanges: [
+        { min: 20, percent: 3 },
+        { min: 50, percent: 5 }
+      ],
+      sellerBonusRanges: [
+        { min: 10, percent: 5 },
+        { min: 20, percent: 10 }
+      ]
+    }
+  });
+
+  let state = loadState();
+  let currentCalendarDate = new Date();
+  let currentModalDate = null;
+  let editingSellerId = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return {
+        sellers: Array.isArray(parsed.sellers) ? parsed.sellers : [],
+        entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+        settings: {
+          ssiRanges: Array.isArray(parsed.settings?.ssiRanges) ? parsed.settings.ssiRanges : defaultState().settings.ssiRanges,
+          maisRanges: Array.isArray(parsed.settings?.maisRanges) ? parsed.settings.maisRanges : defaultState().settings.maisRanges,
+          geapRanges: Array.isArray(parsed.settings?.geapRanges) ? parsed.settings.geapRanges : defaultState().settings.geapRanges,
+          clinicBonusRanges: Array.isArray(parsed.settings?.clinicBonusRanges) ? parsed.settings.clinicBonusRanges : defaultState().settings.clinicBonusRanges,
+          sellerBonusRanges: Array.isArray(parsed.settings?.sellerBonusRanges) ? parsed.settings.sellerBonusRanges : defaultState().settings.sellerBonusRanges
+        }
+      };
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateJsonPreview();
+    updateStats();
+  }
+
+  function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4) }
+  function fmtMoney(v){ return (Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) }
+  function monthKeyFromDate(dateStr){ return (dateStr||'').slice(0,7) }
+  function formatDateBR(dateStr){ if(!dateStr) return ''; const [y,m,d]=dateStr.split('-'); return `${d}/${m}/${y}` }
+  function sellerById(id){ return state.sellers.find(s => s.id === id) }
+  function tipoLabel(tipo){ 
+    if (tipo === 'mais') return 'Mais Saúde';
+    if (tipo === 'geap_normal') return 'Atendimento na recepção';
+    return 'SSI';
+  }
+
+  function normalizeSettings() {
+    ['ssiRanges','maisRanges','geapRanges'].forEach(key => {
+      state.settings[key] = (state.settings[key] || []).map(r => ({
+        min: Number(r.min || 0),
+        max: Number(r.max || 0),
+        value: Number(r.value || 0)
+      })).sort((a,b) => a.min - b.min);
+    });
+    ['clinicBonusRanges','sellerBonusRanges'].forEach(key => {
+      state.settings[key] = (state.settings[key] || []).map(r => ({
+        min: Number(r.min || 0),
+        percent: Number(r.percent || 0)
+      })).sort((a,b) => a.min - b.min);
+    });
+  }
+
+  function getBestPercent(ranges, count) {
+    let best = 0;
+    (ranges || []).forEach(r => {
+      if (count >= Number(r.min || 0) && Number(r.percent || 0) >= best) best = Number(r.percent || 0);
+    });
+    return best;
+  }
+
+  function computeCumulativeBase(count, tipo) {
+    let ranges;
+    if (tipo === 'mais') ranges = [...state.settings.maisRanges];
+    else if (tipo === 'geap_normal') ranges = [...state.settings.geapRanges];
+    else ranges = [...state.settings.ssiRanges];
+    
+    ranges = ranges.sort((a,b) => Number(a.min) - Number(b.min));
+    let total = 0;
+    const parts = [];
+    for (const r of ranges) {
+      const min = Number(r.min || 0);
+      const max = Number(r.max || 0);
+      const value = Number(r.value || 0);
+      if (count < min) continue;
+      const qty = Math.max(0, Math.min(count, max) - min + 1);
+      if (qty > 0) {
+        const subtotal = qty * value;
+        total += subtotal;
+        parts.push(`${qty} × ${fmtMoney(value)} = ${fmtMoney(subtotal)}`);
+      }
+    }
+    return { total, text: parts.join(' + ') || fmtMoney(0) };
+  }
+
+  
+function buildCommissionSummary({ month, day = '', sellerId = '', type = '' } = {}) {
+
+    const entriesInMonth = state.entries.filter(e => {
+      const sameMonth = month ? monthKeyFromDate(e.date) === month : true;
+      const sameDay = day ? e.date === day : true;
+      return sameMonth && sameDay;
+    });
+
+    const filteredEntries = entriesInMonth.filter(e => {
+      const sameSeller = sellerId ? e.sellerId === sellerId : true;
+      const sameType = type ? e.tipo === type : true;
+      return sameSeller && sameType;
+    });
+
+    // Bônus da clínica: gatilho global pelo total de Atendimento na recepção do mês/dia
+    const recepcaoEntries = entriesInMonth.filter(e => e.tipo === 'geap_normal');
+    const totalRecepcaoQty = recepcaoEntries.reduce((sum, e) => sum + (Number(e.quantity) || 1), 0);
+    const clinicBonusPercent = getBestPercent(state.settings.clinicBonusRanges, totalRecepcaoQty);
+
+    const bySellerTypeAllMonth = {};
+    entriesInMonth.forEach(e => {
+      const seller = sellerById(e.sellerId);
+      const key = `${e.sellerId}__${e.tipo}`;
+      if (!bySellerTypeAllMonth[key]) {
+        bySellerTypeAllMonth[key] = {
+          sellerId: e.sellerId,
+          sellerName: seller ? seller.name : 'Sem cadastro',
+          tipo: e.tipo || 'ssi',
+          attendances: 0,
+          totalQuantity: 0,
+          base: 0,
+          calcText: '',
+          sellerBonusPercent: 0,
+          sellerBonusValue: 0,
+          clinicBonusPercent: 0,
+          clinicBonusValue: 0,
+          bonusReferenceValue: 0,
+          total: 0
+        };
+      }
+      bySellerTypeAllMonth[key].attendances += 1;
+      bySellerTypeAllMonth[key].totalQuantity += (Number(e.quantity) || 1);
+    });
+
+    const allRows = Object.values(bySellerTypeAllMonth);
+
+    // 1) Calcula base e bônus do atendente normalmente
+    allRows.forEach(row => {
+      const baseCalc = computeCumulativeBase(row.totalQuantity, row.tipo);
+      row.base = baseCalc.total;
+      row.calcText = baseCalc.text;
+      row.sellerBonusPercent = getBestPercent(state.settings.sellerBonusRanges, row.totalQuantity);
+
+      if (row.tipo === 'geap_normal') {
+        // Atendimento na recepção soma individual; bônus atendente continua em cima
+        // do valor final dos outros comissionamentos da própria atendente.
+        const otherRowsSameSeller = allRows.filter(other => other.sellerId === row.sellerId && other.tipo !== 'geap_normal');
+        const otherFinalTotal = otherRowsSameSeller.reduce((sum, other) => {
+          const otherBaseCalc = computeCumulativeBase(other.totalQuantity, other.tipo);
+          const otherSellerPercent = getBestPercent(state.settings.sellerBonusRanges, other.totalQuantity);
+          const otherSellerValue = otherBaseCalc.total * (otherSellerPercent / 100);
+          return sum + otherBaseCalc.total + otherSellerValue;
+        }, 0);
+
+        row.bonusReferenceValue = otherFinalTotal;
+        row.sellerBonusValue = otherFinalTotal * (row.sellerBonusPercent / 100);
+        row.clinicBonusPercent = 0;
+        row.clinicBonusValue = 0;
+        row.total = row.base + row.sellerBonusValue;
+
+        const refText = ` | Bônus Atendimento na recepção sobre outros comissionamentos finais: ${fmtMoney(otherFinalTotal)}`;
+        row.calcText = (row.calcText || fmtMoney(0)) + refText;
+      } else {
+        row.sellerBonusValue = row.base * (row.sellerBonusPercent / 100);
+        row.total = row.base + row.sellerBonusValue;
+      }
+    });
+
+    // 2) Bônus da clínica: gatilho global da recepção, pago individualmente
+    // sobre o valor final de SSI/Mais Saúde de cada atendente.
+    if (clinicBonusPercent > 0) {
+      allRows.forEach(row => {
+        if (row.tipo === 'geap_normal') return;
+        row.clinicBonusPercent = clinicBonusPercent;
+        row.clinicBonusValue = row.total * (clinicBonusPercent / 100);
+        row.total += row.clinicBonusValue;
+        const clinicText = ` | Bônus da clínica (${clinicBonusPercent}%) ativado pelo total global de Atendimento na recepção: ${totalRecepcaoQty}`;
+        row.calcText = (row.calcText || fmtMoney(0)) + clinicText;
+      });
+    }
+
+    const rows = allRows
+      .filter(row => {
+        const sameSeller = sellerId ? row.sellerId === sellerId : true;
+        const sameType = type ? row.tipo === type : true;
+        return sameSeller && sameType;
+      })
+      .sort((a,b) => a.sellerName.localeCompare(b.sellerName) || a.tipo.localeCompare(b.tipo));
+
+    return {
+      rows,
+      filteredEntries,
+      totalBase: rows.reduce((s,r)=>s+r.base,0),
+      totalPay: rows.reduce((s,r)=>s+r.total,0)
+    };
+  }
+
+  function renderNav() {
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.section;
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        const section = document.getElementById(target);
+        if (section) section.classList.add('active');
+        if (target === 'dashboard') renderDashboard();
+        if (target === 'lancamentos') { renderCalendar(); renderEntriesTable(); }
+        if (target === 'atendentes') renderSellers();
+        if (target === 'configuracoes') renderSettings();
+        if (target === 'dados') { updateJsonPreview(); updateStats(); }
+      });
+    });
+  }
+
+  function populateSellerSelects() {
+    const selects = ['entrySeller','dashSellerFilter','entriesSellerFilter'];
+    selects.forEach(id => {
+      const sel = document.getElementById(id);
+      const current = sel.value;
+      const firstOpt = id === 'entrySeller' ? '<option value="">Selecione</option>' : '<option value="">Todas</option>';
+      sel.innerHTML = firstOpt + state.sellers.filter(s => s.active !== false).map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === current)) sel.value = current;
+    });
+  }
+
+  function renderSellers() {
+    const tbody = document.getElementById('sellersTableBody');
+    tbody.innerHTML = '';
+    state.sellers.sort((a,b)=>a.name.localeCompare(b.name)).forEach(s => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.phone || '')}</td><td><span class="pill">${s.active === false ? 'Inativa' : 'Ativa'}</span></td><td class="right"><button class="btn-light" data-edit="${s.id}">Editar</button> <button class="btn-danger" data-del="${s.id}">Excluir</button></td>`;
+      tbody.appendChild(tr);
+    });
+    document.getElementById('sellerCountChip').innerHTML = `<span class="chip">Total cadastradas: ${state.sellers.length}</span>`;
+    tbody.querySelectorAll('[data-edit]').forEach(btn => btn.onclick = () => {
+      const s = sellerById(btn.dataset.edit); if (!s) return;
+      editingSellerId = s.id;
+      document.getElementById('sellerName').value = s.name || '';
+      document.getElementById('sellerPhone').value = s.phone || '';
+      document.getElementById('sellerActive').value = String(s.active !== false);
+    });
+    tbody.querySelectorAll('[data-del]').forEach(btn => btn.onclick = () => {
+      if (!confirm('Excluir esta atendente/atendente?')) return;
+      const id = btn.dataset.del;
+      state.sellers = state.sellers.filter(s => s.id !== id);
+      state.entries = state.entries.filter(e => e.sellerId !== id);
+      saveState();
+      populateSellerSelects();
+      renderAll();
+    });
+  }
+
+  document.getElementById('saveSeller').onclick = () => {
+    const name = document.getElementById('sellerName').value.trim();
+    if (!name) return alert('Informe o nome da atendente.');
+    const phone = document.getElementById('sellerPhone').value.trim();
+    const active = document.getElementById('sellerActive').value === 'true';
+    if (editingSellerId) {
+      const s = sellerById(editingSellerId);
+      if (s) {
+        s.name = name;
+        s.phone = phone;
+        s.active = active;
+      }
+      editingSellerId = null;
+    } else {
+      state.sellers.push({ id: uid(), name, phone, active });
+    }
+    saveState();
+    document.getElementById('sellerName').value = '';
+    document.getElementById('sellerPhone').value = '';
+    document.getElementById('sellerActive').value = 'true';
+    populateSellerSelects();
+    renderSellers();
+  };
+
+  function renderDashboard() {
+    const month = document.getElementById('dashMonth').value;
+    const sellerId = document.getElementById('dashSellerFilter').value;
+    const type = document.getElementById('dashTypeFilter').value;
+    const day = document.getElementById('dashDay')?.value || '';
+    const summary = buildCommissionSummary({ month, day, sellerId, type });
+    
+    document.getElementById('kpiAttendances').textContent = summary.filteredEntries.length;
+    const uniqueSellers = new Set(summary.filteredEntries.map(e => e.sellerId));
+    document.getElementById('kpiSellers').textContent = uniqueSellers.size;
+    document.getElementById('kpiBase').textContent = fmtMoney(summary.totalBase);
+    document.getElementById('kpiTotal').textContent = fmtMoney(summary.totalPay);
+
+    const tbody = document.getElementById('dashboardTableBody');
+    tbody.innerHTML = '';
+    summary.rows.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(row.sellerName)}</td>
+        <td><span class="pill">${tipoLabel(row.tipo)}</span></td>
+        <td>${row.totalQuantity}</td>
+        <td>${fmtMoney(row.base)}</td>
+        <td>${row.sellerBonusPercent}%</td>
+        <td>${fmtMoney(row.sellerBonusValue)}</td>
+        <td>${row.clinicBonusPercent}%</td>
+        <td>${fmtMoney(row.clinicBonusValue)}</td>
+        <td><strong>${fmtMoney(row.total)}</strong></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const calcBody = document.getElementById('dashboardCalcBody');
+    calcBody.innerHTML = '';
+    summary.rows.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(row.sellerName)}</td><td><span class="pill">${tipoLabel(row.tipo)}</span></td><td>${row.totalQuantity}</td><td>${row.calcText}</td>`;
+      calcBody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('applyDashboardFilters').onclick = renderDashboard;
+  document.getElementById('clearDashboardFilters').onclick = () => {
+    document.getElementById('dashMonth').value = '';
+    document.getElementById('dashSellerFilter').value = '';
+    document.getElementById('dashTypeFilter').value = '';
+    renderDashboard();
+  };
+
+  function renderCalendar() {
+    const year = currentCalendarDate.getFullYear();
+    const month = currentCalendarDate.getMonth();
+    document.getElementById('calendarMonthPicker').value = `${year}-${String(month + 1).padStart(2,'0')}`;
+
+    const weekdays = document.getElementById('calendarWeekdays');
+    weekdays.innerHTML = '<div class="weekday">Dom</div><div class="weekday">Seg</div><div class="weekday">Ter</div><div class="weekday">Qua</div><div class="weekday">Qui</div><div class="weekday">Sex</div><div class="weekday">Sáb</div>';
+
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const prevLastDay = new Date(year, month, 0);
+    const daysInMonth = lastDay.getDate();
+    const startWeekday = firstDay.getDay();
+    const endWeekday = lastDay.getDay();
+
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+
+    for (let i = startWeekday - 1; i >= 0; i--) {
+      const d = prevLastDay.getDate() - i;
+      const div = document.createElement('div');
+      div.className = 'day other';
+      div.innerHTML = `<div class="num">${d}</div>`;
+      grid.appendChild(div);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${year}-${String(month + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const dayEntries = state.entries.filter(e => e.date === dateStr);
+      const div = document.createElement('div');
+      div.className = 'day';
+      div.innerHTML = `<div class="num">${d}</div>`;
+      if (dayEntries.length > 0) {
+        div.innerHTML += `<div class="badge-count">${dayEntries.length} atend.</div>`;
+        const miniList = document.createElement('div');
+        miniList.className = 'mini-list';
+        dayEntries.slice(0, 3).forEach(e => {
+          const seller = sellerById(e.sellerId);
+          const name = seller ? seller.name : '?';
+          const label = e.tipo === 'geap_normal' ? `${name} (${e.quantity || 1})` : name;
+          const item = document.createElement('div');
+          item.className = 'mini-item';
+          item.textContent = label;
+          miniList.appendChild(item);
+        });
+        div.appendChild(miniList);
+      }
+      div.onclick = () => openDayModal(dateStr);
+      grid.appendChild(div);
+    }
+
+    for (let i = 1; i <= 6 - endWeekday; i++) {
+      const div = document.createElement('div');
+      div.className = 'day other';
+      div.innerHTML = `<div class="num">${i}</div>`;
+      grid.appendChild(div);
+    }
+  }
+
+  document.getElementById('prevMonth').onclick = () => {
+    currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
+    renderCalendar();
+  };
+  document.getElementById('nextMonth').onclick = () => {
+    currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
+    renderCalendar();
+  };
+  document.getElementById('calendarMonthPicker').oninput = (e) => {
+    const [y,m] = e.target.value.split('-').map(Number);
+    currentCalendarDate = new Date(y, m - 1, 1);
+    renderCalendar();
+  };
+
+  function openDayModal(dateStr) {
+    currentModalDate = dateStr;
+    document.getElementById('modalDateTitle').textContent = `Lançamentos de ${formatDateBR(dateStr)}`;
+    document.getElementById('entryDate').value = dateStr;
+    document.getElementById('entryIndicatedName').value = '';
+    document.getElementById('entryQuantity').value = '1';
+    document.getElementById('entryTipo').value = 'ssi';
+    toggleQuantityField();
+    renderDayEntries();
+    document.getElementById('dayModal').showModal();
+  }
+
+  function toggleQuantityField() {
+    const tipo = document.getElementById('entryTipo').value;
+    const nameField = document.getElementById('indicatedNameField');
+    const qtyField = document.getElementById('quantityField');
+    
+    if (tipo === 'geap_normal') {
+      nameField.classList.add('hidden');
+      qtyField.classList.remove('hidden');
+    } else {
+      nameField.classList.remove('hidden');
+      qtyField.classList.add('hidden');
+    }
+  }
+
+  document.getElementById('entryTipo').onchange = toggleQuantityField;
+
+  document.getElementById('closeModal').onclick = () => {
+    document.getElementById('dayModal').close();
+  };
+
+  document.getElementById('saveEntry').onclick = () => {
+    const dateStr = document.getElementById('entryDate').value;
+    const sellerId = document.getElementById('entrySeller').value;
+    const tipo = document.getElementById('entryTipo').value;
+    
+    if (!dateStr || !sellerId) return alert('Preencha data e atendente.');
+    
+    if (tipo === 'geap_normal') {
+      const quantity = Number(document.getElementById('entryQuantity').value) || 1;
+      if (quantity < 1) return alert('Quantidade deve ser no mínimo 1.');
+      
+      state.entries.push({
+        id: uid(),
+        date: dateStr,
+        sellerId,
+        tipo,
+        quantity,
+        indicatedName: `Qtd: ${quantity}`
+      });
+    } else {
+      const indicatedName = document.getElementById('entryIndicatedName').value.trim();
+      if (!indicatedName) return alert('Informe o nome do indicado.');
+      
+      state.entries.push({
+        id: uid(),
+        date: dateStr,
+        sellerId,
+        tipo,
+        quantity: 1,
+        indicatedName
+      });
+    }
+    
+    saveState();
+    document.getElementById('entryIndicatedName').value = '';
+    document.getElementById('entryQuantity').value = '1';
+    renderDayEntries();
+    renderCalendar();
+    renderEntriesTable();
+  };
+
+  function renderDayEntries() {
+    const tbody = document.getElementById('dayEntriesBody');
+    tbody.innerHTML = '';
+    const dateStr = document.getElementById('entryDate').value;
+    const dayEntries = state.entries.filter(e => e.date === dateStr);
+    dayEntries.forEach(e => {
+      const seller = sellerById(e.sellerId);
+      const tr = document.createElement('tr');
+      const displayName = e.tipo === 'geap_normal' ? `Quantidade: ${e.quantity || 1}` : escapeHtml(e.indicatedName || '');
+      tr.innerHTML = `
+        <td>${seller ? escapeHtml(seller.name) : 'Sem cadastro'}</td>
+        <td><span class="pill">${tipoLabel(e.tipo)}</span></td>
+        <td>${displayName}</td>
+        <td class="right"><button class="btn-danger" data-del="${e.id}">Excluir</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('[data-del]').forEach(btn => btn.onclick = () => {
+      if (!confirm('Excluir este lançamento?')) return;
+      state.entries = state.entries.filter(e => e.id !== btn.dataset.del);
+      saveState();
+      renderDayEntries();
+      renderCalendar();
+      renderEntriesTable();
+    });
+  }
+
+  
+function renderEntriesTable() {
+  const month = document.getElementById('entriesMonthFilter').value;
+  const day = document.getElementById('entriesDayFilter').value;
+  const sellerId = document.getElementById('entriesSellerFilter').value;
+  const type = document.getElementById('entriesTypeFilter').value;
+
+  const filtered = state.entries.filter(e => {
+    const sameMonth = month ? monthKeyFromDate(e.date) === month : true;
+    const sameDay = day ? e.date === day : true;
+    const sameSeller = sellerId ? e.sellerId === sellerId : true;
+    const sameType = type ? e.tipo === type : true;
+    return sameMonth && sameDay && sameSeller && sameType;
+  });
+
+  const tbody = document.getElementById('entriesTableBody');
+  tbody.innerHTML = '';
+
+  filtered.sort((a,b) => b.date.localeCompare(a.date)).forEach(e => {
+    const seller = sellerById(e.sellerId);
+    const tr = document.createElement('tr');
+    const displayName = e.tipo === 'geap_normal' ? `Qtd: ${e.quantity || 1}` : escapeHtml(e.indicatedName || '');
+    tr.innerHTML = `
+      <td>${formatDateBR(e.date)}</td>
+      <td>${seller ? escapeHtml(seller.name) : 'Sem cadastro'}</td>
+      <td><span class="pill">${tipoLabel(e.tipo)}</span></td>
+      <td>${displayName}</td>
+      <td class="right"><button class="btn-danger" data-del="${e.id}">Excluir</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('entriesTotal').textContent = filtered.length;
+
+  tbody.querySelectorAll('[data-del]').forEach(btn => btn.onclick = () => {
+    if (!confirm('Excluir este lançamento?')) return;
+    state.entries = state.entries.filter(e => e.id !== btn.dataset.del);
+    saveState();
+    renderEntriesTable();
+    renderCalendar();
+  });
+}
+
+document.getElementById('applyEntriesFilters').onclick = renderEntriesTable;
+  document.getElementById('clearEntriesFilters').onclick = () => {
+    document.getElementById('entriesMonthFilter').value = '';
+    document.getElementById('entriesSellerFilter').value = '';
+    document.getElementById('entriesTypeFilter').value = '';
+    renderEntriesTable();
+  };
+
+  function renderSettings() {
+    normalizeSettings();
+    
+    const renderRangeSet = (containerID, rangesKey, addBtnId) => {
+      const container = document.getElementById(containerID);
+      container.innerHTML = '';
+      state.settings[rangesKey].forEach((r, idx) => {
+        const div = document.createElement('div');
+        div.className = 'range-row';
+        div.innerHTML = `
+          <div><label>Mín</label><input type="number" data-key="${rangesKey}" data-idx="${idx}" data-field="min" value="${r.min}"></div>
+          <div><label>Máx</label><input type="number" data-key="${rangesKey}" data-idx="${idx}" data-field="max" value="${r.max}"></div>
+          <div><label>Valor (R$)</label><input type="number" step="0.01" data-key="${rangesKey}" data-idx="${idx}" data-field="value" value="${r.value}"></div>
+          <button class="btn-danger" data-remove="${rangesKey}" data-idx="${idx}">Remover</button>
+        `;
+        container.appendChild(div);
+      });
+      container.querySelectorAll('input').forEach(inp => inp.oninput = (e) => {
+        const key = e.target.dataset.key;
+        const idx = Number(e.target.dataset.idx);
+        const field = e.target.dataset.field;
+        state.settings[key][idx][field] = Number(e.target.value) || 0;
+      });
+      container.querySelectorAll('[data-remove]').forEach(btn => btn.onclick = () => {
+        const key = btn.dataset.remove;
+        const idx = Number(btn.dataset.idx);
+        state.settings[key].splice(idx, 1);
+        renderSettings();
+      });
+    };
+
+    const renderBonusSet = (containerID, rangesKey, addBtnId) => {
+      const container = document.getElementById(containerID);
+      container.innerHTML = '';
+      state.settings[rangesKey].forEach((r, idx) => {
+        const div = document.createElement('div');
+        div.className = 'range-row';
+        div.innerHTML = `
+          <div><label>Mín quantidade</label><input type="number" data-key="${rangesKey}" data-idx="${idx}" data-field="min" value="${r.min}"></div>
+          <div><label>Percentual (%)</label><input type="number" step="0.01" data-key="${rangesKey}" data-idx="${idx}" data-field="percent" value="${r.percent}"></div>
+          <div></div>
+          <button class="btn-danger" data-remove="${rangesKey}" data-idx="${idx}">Remover</button>
+        `;
+        container.appendChild(div);
+      });
+      container.querySelectorAll('input').forEach(inp => inp.oninput = (e) => {
+        const key = e.target.dataset.key;
+        const idx = Number(e.target.dataset.idx);
+        const field = e.target.dataset.field;
+        state.settings[key][idx][field] = Number(e.target.value) || 0;
+      });
+      container.querySelectorAll('[data-remove]').forEach(btn => btn.onclick = () => {
+        const key = btn.dataset.remove;
+        const idx = Number(btn.dataset.idx);
+        state.settings[key].splice(idx, 1);
+        renderSettings();
+      });
+    };
+
+    renderRangeSet('ssiRanges', 'ssiRanges', 'addSsiRange');
+    renderRangeSet('maisRanges', 'maisRanges', 'addMaisRange');
+    renderRangeSet('geapRanges', 'geapRanges', 'addGeapRange');
+    renderBonusSet('clinicBonusRanges', 'clinicBonusRanges', 'addClinicRange');
+    renderBonusSet('sellerBonusRanges', 'sellerBonusRanges', 'addSellerRange');
+  }
+
+  document.getElementById('addSsiRange').onclick = () => {
+    state.settings.ssiRanges.push({ min: 0, max: 0, value: 0 });
+    renderSettings();
+  };
+  document.getElementById('addMaisRange').onclick = () => {
+    state.settings.maisRanges.push({ min: 0, max: 0, value: 0 });
+    renderSettings();
+  };
+  document.getElementById('addGeapRange').onclick = () => {
+    state.settings.geapRanges.push({ min: 0, max: 0, value: 0 });
+    renderSettings();
+  };
+  document.getElementById('addClinicRange').onclick = () => {
+    state.settings.clinicBonusRanges.push({ min: 0, percent: 0 });
+    renderSettings();
+  };
+  document.getElementById('addSellerRange').onclick = () => {
+    state.settings.sellerBonusRanges.push({ min: 0, percent: 0 });
+    renderSettings();
+  };
+  document.getElementById('saveSettings').onclick = () => {
+    normalizeSettings();
+    saveState();
+    alert('Configurações salvas!');
+  };
+
+  function updateJsonPreview() {
+    const el = document.getElementById('jsonPreview');
+    if (el) el.value = JSON.stringify(state, null, 2);
+  }
+
+  function updateStats() {
+    const chips = [
+      `<span class="chip">Atendentes: ${state.sellers.length}</span>`,
+      `<span class="chip">Atendimentos: ${state.entries.length}</span>`,
+      `<span class="chip">SSI: ${state.entries.filter(e=>e.tipo==='ssi').length}</span>`,
+      `<span class="chip">Mais Saúde: ${state.entries.filter(e=>e.tipo==='mais').length}</span>`,
+      `<span class="chip">Atendimento na recepção: ${state.entries.filter(e=>e.tipo==='geap_normal').length}</span>`
+    ];
+    const el = document.getElementById('dataStats');
+    if (el) el.innerHTML = chips.join('');
+  }
+
+  document.getElementById('exportJson').onclick = () => {
+    const data = JSON.stringify(state, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `comissao_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  document.getElementById('btnQuickExport').onclick = () => {
+    document.getElementById('exportJson').click();
+  };
+
+  document.getElementById('importJsonFile').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const imported = JSON.parse(evt.target.result);
+        
+        // Validação e preenchimento de campos faltantes
+        const newState = defaultState();
+        
+        // Importa sellers (se existir)
+        if (imported.sellers && Array.isArray(imported.sellers)) {
+          newState.sellers = imported.sellers;
+        }
+        
+        // Importa entries (se existir)
+        if (imported.entries && Array.isArray(imported.entries)) {
+          newState.entries = imported.entries;
+        }
+        
+        // Importa settings (se existir), mesclando com padrões
+        if (imported.settings && typeof imported.settings === 'object') {
+          if (imported.settings.ssiRanges) newState.settings.ssiRanges = imported.settings.ssiRanges;
+          if (imported.settings.maisRanges) newState.settings.maisRanges = imported.settings.maisRanges;
+          if (imported.settings.geapRanges) newState.settings.geapRanges = imported.settings.geapRanges;
+          if (imported.settings.clinicBonusRanges) newState.settings.clinicBonusRanges = imported.settings.clinicBonusRanges;
+          if (imported.settings.sellerBonusRanges) newState.settings.sellerBonusRanges = imported.settings.sellerBonusRanges;
+        }
+        
+        // Atualiza o state
+        state = newState;
+        
+        // Salva no localStorage (isso já chama updateJsonPreview e updateStats)
+        saveState();
+        
+        // Atualiza as interfaces
+        populateSellerSelects();
+        renderAll();
+        
+        // Limpa o input
+        e.target.value = '';
+        
+        alert('Dados importados com sucesso!');
+      } catch (err) {
+        console.error('Erro detalhado:', err);
+        alert('Erro ao importar arquivo JSON. Verifique se o arquivo é um JSON válido.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  // ==================== GOOGLE SHEETS INTEGRATION ====================
+  
+  document.getElementById('exportToSheets').onclick = () => {
+    try {
+      // Gera dados em formato TSV (Tab Separated Values) para Google Sheets
+      let tsv = '';
+      
+      // ATENDENTES
+      tsv += '=== ATENDENTES ===\n';
+      tsv += 'ID\tNome\tTelefone\tAtiva\n';
+      state.sellers.forEach(s => {
+        tsv += `${s.id}\t${s.name}\t${s.phone || ''}\t${s.active !== false ? 'Sim' : 'Não'}\n`;
+      });
+      tsv += '\n';
+      
+      // ATENDIMENTOS
+      tsv += '=== ATENDIMENTOS ===\n';
+      tsv += 'ID\tData\tAtendente ID\tAtendente Nome\tTipo\tQuantidade\tNome Indicado\n';
+      state.entries.forEach(e => {
+        const seller = state.sellers.find(s => s.id === e.sellerId);
+        const sellerName = seller ? seller.name : 'Desconhecido';
+        const tipo = e.tipo === 'ssi' ? 'SSI' : e.tipo === 'mais' ? 'Mais Saúde' : 'Atendimento na recepção';
+        tsv += `${e.id}\t${e.date}\t${e.sellerId}\t${sellerName}\t${tipo}\t${e.quantity || 1}\t${e.indicatedName || ''}\n`;
+      });
+      tsv += '\n';
+      
+      // CONFIGURAÇÕES - SSI
+      tsv += '=== CONFIGURAÇÕES SSI ===\n';
+      tsv += 'Mínimo\tMáximo\tValor\n';
+      state.settings.ssiRanges.forEach(r => {
+        tsv += `${r.min}\t${r.max}\t${r.value}\n`;
+      });
+      tsv += '\n';
+      
+      // CONFIGURAÇÕES - MAIS SAÚDE
+      tsv += '=== CONFIGURAÇÕES MAIS SAÚDE ===\n';
+      tsv += 'Mínimo\tMáximo\tValor\n';
+      state.settings.maisRanges.forEach(r => {
+        tsv += `${r.min}\t${r.max}\t${r.value}\n`;
+      });
+      tsv += '\n';
+      
+      // CONFIGURAÇÕES - ATENDIMENTO NA RECEPÇÃO
+      tsv += '=== CONFIGURAÇÕES ATENDIMENTO NA RECEPÇÃO ===\n';
+      tsv += 'Mínimo\tMáximo\tValor\n';
+      state.settings.geapRanges.forEach(r => {
+        tsv += `${r.min}\t${r.max}\t${r.value}\n`;
+      });
+      tsv += '\n';
+      
+      // BÔNUS CLÍNICA
+      tsv += '=== BÔNUS CLÍNICA ===\n';
+      tsv += 'Mínimo\tPercentual\n';
+      state.settings.clinicBonusRanges.forEach(r => {
+        tsv += `${r.min}\t${r.percent}\n`;
+      });
+      tsv += '\n';
+      
+      // BÔNUS ATENDENTE
+      tsv += '=== BÔNUS ATENDENTE ===\n';
+      tsv += 'Mínimo\tPercentual\n';
+      state.settings.sellerBonusRanges.forEach(r => {
+        tsv += `${r.min}\t${r.percent}\n`;
+      });
+      
+      document.getElementById('sheetsData').value = tsv;
+      
+      // Copia automaticamente para o clipboard
+      navigator.clipboard.writeText(tsv).then(() => {
+        alert('✅ Dados copiados para a área de transferência!\n\nAgora você pode colar diretamente no Google Sheets.');
+      }).catch(() => {
+        alert('✅ Dados gerados! Copie manualmente do campo abaixo e cole no Google Sheets.');
+      });
+    } catch (err) {
+      console.error('Erro ao exportar para Sheets:', err);
+      alert('Erro ao gerar dados para Google Sheets.');
+    }
+  };
+
+  document.getElementById('importFromSheets').onclick = () => {
+    try {
+      const sheetsData = document.getElementById('sheetsData').value.trim();
+      if (!sheetsData) {
+        alert('Cole os dados da planilha Google no campo acima primeiro!');
+        return;
+      }
+      
+      const newState = defaultState();
+      newState.sellers = [];
+      newState.entries = [];
+      
+      const lines = sheetsData.split('\n');
+      let currentSection = '';
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        
+        // Detecta seções
+        if (line.startsWith('=== ATENDENTES ===')) {
+          currentSection = 'sellers';
+          i++; // Pula o cabeçalho
+          continue;
+        } else if (line.startsWith('=== ATENDIMENTOS ===')) {
+          currentSection = 'entries';
+          i++; // Pula o cabeçalho
+          continue;
+        } else if (line.startsWith('=== CONFIGURAÇÕES SSI ===')) {
+          currentSection = 'ssiRanges';
+          newState.settings.ssiRanges = [];
+          i++; // Pula o cabeçalho
+          continue;
+        } else if (line.startsWith('=== CONFIGURAÇÕES MAIS SAÚDE ===')) {
+          currentSection = 'maisRanges';
+          newState.settings.maisRanges = [];
+          i++; // Pula o cabeçalho
+          continue;
+        } else if (line.startsWith('=== CONFIGURAÇÕES ATENDIMENTO NA RECEPÇÃO ===')) {
+          currentSection = 'geapRanges';
+          newState.settings.geapRanges = [];
+          i++; // Pula o cabeçalho
+          continue;
+        } else if (line.startsWith('=== BÔNUS CLÍNICA ===')) {
+          currentSection = 'clinicBonus';
+          newState.settings.clinicBonusRanges = [];
+          i++; // Pula o cabeçalho
+          continue;
+        } else if (line.startsWith('=== BÔNUS ATENDENTE ===')) {
+          currentSection = 'sellerBonus';
+          newState.settings.sellerBonusRanges = [];
+          i++; // Pula o cabeçalho
+          continue;
+        }
+        
+        if (!line || line.startsWith('===')) continue;
+        
+        const cols = line.split('\t');
+        
+        // Processa cada seção
+        if (currentSection === 'sellers' && cols.length >= 4) {
+          newState.sellers.push({
+            id: cols[0],
+            name: cols[1],
+            phone: cols[2],
+            active: cols[3] === 'Sim'
+          });
+        } else if (currentSection === 'entries' && cols.length >= 7) {
+          const tipo = cols[4] === 'SSI' ? 'ssi' : cols[4] === 'Mais Saúde' ? 'mais' : 'geap_normal';
+          newState.entries.push({
+            id: cols[0],
+            date: cols[1],
+            sellerId: cols[2],
+            tipo: tipo,
+            quantity: Number(cols[5]) || 1,
+            indicatedName: cols[6]
+          });
+        } else if (currentSection === 'ssiRanges' && cols.length >= 3) {
+          newState.settings.ssiRanges.push({
+            min: Number(cols[0]) || 0,
+            max: Number(cols[1]) || 0,
+            value: Number(cols[2]) || 0
+          });
+        } else if (currentSection === 'maisRanges' && cols.length >= 3) {
+          newState.settings.maisRanges.push({
+            min: Number(cols[0]) || 0,
+            max: Number(cols[1]) || 0,
+            value: Number(cols[2]) || 0
+          });
+        } else if (currentSection === 'geapRanges' && cols.length >= 3) {
+          newState.settings.geapRanges.push({
+            min: Number(cols[0]) || 0,
+            max: Number(cols[1]) || 0,
+            value: Number(cols[2]) || 0
+          });
+        } else if (currentSection === 'clinicBonus' && cols.length >= 2) {
+          newState.settings.clinicBonusRanges.push({
+            min: Number(cols[0]) || 0,
+            percent: Number(cols[1]) || 0
+          });
+        } else if (currentSection === 'sellerBonus' && cols.length >= 2) {
+          newState.settings.sellerBonusRanges.push({
+            min: Number(cols[0]) || 0,
+            percent: Number(cols[1]) || 0
+          });
+        }
+      }
+      
+      // Atualiza o state
+      state = newState;
+      saveState();
+      populateSellerSelects();
+      renderAll();
+      
+      alert('✅ Dados importados do Google Sheets com sucesso!');
+    } catch (err) {
+      console.error('Erro ao importar do Sheets:', err);
+      alert('❌ Erro ao importar dados do Google Sheets. Verifique o formato dos dados.');
+    }
+  };
+
+  // ==================== SUPABASE INTEGRATION ====================
+  
+  // Carregar configuração do Supabase
+  function loadSupabaseConfig() {
+    try {
+      const config = localStorage.getItem(SUPABASE_CONFIG_KEY);
+      if (config) {
+        supabaseConfig = JSON.parse(config);
+        document.getElementById('supabaseUrl').value = supabaseConfig.url || '';
+        document.getElementById('supabaseKey').value = supabaseConfig.key || '';
+        if (supabaseConfig.url && supabaseConfig.key) {
+          connectToSupabase(supabaseConfig.url, supabaseConfig.key);
+        }
+      }
+    } catch (err) {
+      console.error('Erro ao carregar config do Supabase:', err);
+    }
+  }
+
+  // Conectar ao Supabase
+  function connectToSupabase(url, key) {
+    try {
+      // Remove barras finais da URL
+      url = url.trim().replace(/\/$/, '');
+      key = key.trim();
+      
+      supabaseClient = {
+        url: url,
+        key: key,
+        headers: {
+          'apikey': key,
+          'Authorization': `Bearer ${key}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        }
+      };
+      
+      // Testa a conexão
+      testSupabaseConnection().then(success => {
+        if (success) {
+          updateConnectionStatus(true);
+          // Criar tabela se não existir
+          createTableIfNotExists();
+        } else {
+          updateConnectionStatus(false);
+          supabaseClient = null;
+          alert('❌ Erro ao conectar. Verifique se:\n\n1. A URL está correta\n2. A Publishable Key está correta\n3. O projeto está ativo no Supabase');
+        }
+      });
+    } catch (err) {
+      console.error('Erro ao conectar:', err);
+      updateConnectionStatus(false);
+      alert('❌ Erro ao conectar: ' + err.message);
+    }
+  }
+
+  // Testar conexão
+  async function testSupabaseConnection() {
+    try {
+      console.log('Testando conexão com:', supabaseClient.url);
+      
+      // Tenta acessar a API REST
+      const response = await fetch(`${supabaseClient.url}/rest/v1/`, {
+        method: 'GET',
+        headers: supabaseClient.headers
+      });
+      
+      console.log('Resposta da conexão:', response.status, response.statusText);
+      
+      // Status 200 ou 404 significa que a API está acessível
+      // (404 é normal se não houver tabelas ainda)
+      return response.status === 200 || response.status === 404 || response.status === 401;
+    } catch (err) {
+      console.error('Erro no teste de conexão:', err);
+      return false;
+    }
+  }
+
+  // Criar tabela se não existir
+  async function createTableIfNotExists() {
+    try {
+      console.log('Verificando se tabela existe...');
+      
+      // Verificar se a tabela existe
+      const checkResponse = await fetch(
+        `${supabaseClient.url}/rest/v1/comissao_data?select=id&limit=1`,
+        { 
+          method: 'GET',
+          headers: supabaseClient.headers 
+        }
+      );
+      
+      console.log('Status da verificação:', checkResponse.status);
+      
+      // 200 = tabela existe e tem dados
+      // 406 ou 404 = tabela não existe ou está vazia mas configurada
+      // Outros = erro real
+      
+      if (checkResponse.status === 406 || checkResponse.status === 404 || checkResponse.status === 400) {
+        // Tabela provavelmente não existe, mostrar instruções
+        const createSQL = `-- Execute este SQL no Supabase SQL Editor:
+
+CREATE TABLE IF NOT EXISTS comissao_data (
+  id TEXT PRIMARY KEY DEFAULT 'main_data',
+  data JSONB NOT NULL,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Habilitar Row Level Security (RLS)
+ALTER TABLE comissao_data ENABLE ROW LEVEL SECURITY;
+
+-- Criar política para permitir tudo
+CREATE POLICY "Enable all access" ON comissao_data FOR ALL USING (true);`;
+        
+        if (confirm('⚠️ Tabela não encontrada!\n\nVocê precisa criar a tabela no Supabase.\n\nClique OK para copiar o SQL necessário.')) {
+          navigator.clipboard.writeText(createSQL).then(() => {
+            alert('✅ SQL copiado para área de transferência!\n\nPróximos passos:\n1. Abra o Supabase\n2. Vá em SQL Editor\n3. Clique em "+ New query"\n4. Cole o SQL (Ctrl+V)\n5. Clique em RUN\n6. Volte aqui e teste salvar');
+          }).catch(() => {
+            prompt('Copie este SQL e execute no Supabase SQL Editor:', createSQL);
+          });
+        }
+      } else if (checkResponse.ok) {
+        console.log('✅ Tabela encontrada e acessível!');
+      }
+    } catch (err) {
+      console.error('Erro ao verificar tabela:', err);
+    }
+  }
+
+  // Atualizar status de conexão
+  function updateConnectionStatus(connected) {
+    const statusEl = document.getElementById('connectionStatus');
+    const saveBtn = document.getElementById('saveToCloud');
+    const loadBtn = document.getElementById('loadFromCloud');
+    const autoSyncBtn = document.getElementById('autoSyncToggle');
+    
+    if (connected) {
+      statusEl.textContent = '✅ Conectado';
+      statusEl.style.background = '#dcfce7';
+      statusEl.style.color = '#15803d';
+      saveBtn.disabled = false;
+      loadBtn.disabled = false;
+      autoSyncBtn.disabled = false;
+    } else {
+      statusEl.textContent = '❌ Desconectado';
+      statusEl.style.background = '#fee2e2';
+      statusEl.style.color = '#991b1b';
+      saveBtn.disabled = true;
+      loadBtn.disabled = true;
+      autoSyncBtn.disabled = true;
+    }
+  }
+
+  // Botão conectar
+  document.getElementById('connectSupabase').onclick = () => {
+    const url = document.getElementById('supabaseUrl').value.trim();
+    const key = document.getElementById('supabaseKey').value.trim();
+    
+    if (!url || !key) {
+      alert('Preencha a URL e a Key do Supabase!');
+      return;
+    }
+    
+    // Salvar config
+    supabaseConfig = { url, key };
+    localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify(supabaseConfig));
+    
+    // Conectar
+    connectToSupabase(url, key);
+  };
+
+  // Botão desconectar
+  document.getElementById('disconnectSupabase').onclick = () => {
+    if (confirm('Desconectar do banco de dados?')) {
+      supabaseClient = null;
+      supabaseConfig = null;
+      localStorage.removeItem(SUPABASE_CONFIG_KEY);
+      document.getElementById('supabaseUrl').value = '';
+      document.getElementById('supabaseKey').value = '';
+      updateConnectionStatus(false);
+      if (autoSyncInterval) {
+        clearInterval(autoSyncInterval);
+        autoSyncInterval = null;
+      }
+      autoSyncEnabled = false;
+      document.getElementById('autoSyncToggle').textContent = '🔄 Auto-Sync: OFF';
+    }
+  };
+
+  // Salvar na nuvem
+  document.getElementById('saveToCloud').onclick = async () => {
+    if (!supabaseClient) {
+      alert('Conecte ao Supabase primeiro!');
+      return;
+    }
+    
+    try {
+      const data = {
+        id: 'main_data',
+        data: state,
+        updated_at: new Date().toISOString()
+      };
+      
+      const response = await fetch(
+        `${supabaseClient.url}/rest/v1/comissao_data`,
+        {
+          method: 'POST',
+          headers: {
+            ...supabaseClient.headers,
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify(data)
+        }
+      );
+      
+      if (response.ok) {
+        alert('✅ Dados salvos na nuvem com sucesso!');
+      } else {
+        const error = await response.text();
+        console.error('Erro:', error);
+        alert('❌ Erro ao salvar. Verifique se criou a tabela no Supabase.');
+      }
+    } catch (err) {
+      console.error('Erro ao salvar na nuvem:', err);
+      alert('❌ Erro ao salvar na nuvem.');
+    }
+  };
+
+  // Carregar da nuvem
+  document.getElementById('loadFromCloud').onclick = async () => {
+    if (!supabaseClient) {
+      alert('Conecte ao Supabase primeiro!');
+      return;
+    }
+    
+    try {
+      const response = await fetch(
+        `${supabaseClient.url}/rest/v1/comissao_data?id=eq.main_data&select=*`,
+        { headers: supabaseClient.headers }
+      );
+      
+      if (response.ok) {
+        const data = await response.json();
+        if (data && data.length > 0) {
+          const cloudData = data[0].data;
+          state = cloudData;
+          saveState();
+          populateSellerSelects();
+          renderAll();
+          alert('✅ Dados carregados da nuvem com sucesso!');
+        } else {
+          alert('ℹ️ Nenhum dado encontrado na nuvem.');
+        }
+      } else {
+        alert('❌ Erro ao carregar. Verifique se criou a tabela no Supabase.');
+      }
+    } catch (err) {
+      console.error('Erro ao carregar da nuvem:', err);
+      alert('❌ Erro ao carregar da nuvem.');
+    }
+  };
+
+  // Auto-sync toggle
+  document.getElementById('autoSyncToggle').onclick = () => {
+    autoSyncEnabled = !autoSyncEnabled;
+    const btn = document.getElementById('autoSyncToggle');
+    
+    if (autoSyncEnabled) {
+      btn.textContent = '🔄 Auto-Sync: ON';
+      btn.style.background = '#16a34a';
+      btn.style.color = '#fff';
+      
+      // Sync a cada 30 segundos
+      autoSyncInterval = setInterval(async () => {
+        if (supabaseClient) {
+          try {
+            const data = {
+              id: 'main_data',
+              data: state,
+              updated_at: new Date().toISOString()
+            };
+            
+            await fetch(
+              `${supabaseClient.url}/rest/v1/comissao_data`,
+              {
+                method: 'POST',
+                headers: {
+                  ...supabaseClient.headers,
+                  'Prefer': 'resolution=merge-duplicates'
+                },
+                body: JSON.stringify(data)
+              }
+            );
+            console.log('Auto-sync executado:', new Date().toLocaleTimeString());
+          } catch (err) {
+            console.error('Erro no auto-sync:', err);
+          }
+        }
+      }, 30000); // 30 segundos
+      
+      alert('✅ Auto-sync ativado! Os dados serão salvos automaticamente a cada 30 segundos.');
+    } else {
+      btn.textContent = '🔄 Auto-Sync: OFF';
+      btn.style.background = '';
+      btn.style.color = '';
+      
+      if (autoSyncInterval) {
+        clearInterval(autoSyncInterval);
+        autoSyncInterval = null;
+      }
+      
+      alert('Auto-sync desativado.');
+    }
+  };
+
+  // Carregar config do Supabase ao iniciar
+  loadSupabaseConfig();
+
+  document.getElementById('clearAllData').onclick = () => {
+    if (!confirm('Apagar TODOS os dados? Isso não pode ser desfeito!')) return;
+    state = defaultState();
+    saveState();
+    populateSellerSelects();
+    renderAll();
+  };
+
+  document.getElementById('btnResetDemo').onclick = () => {
+    if (!confirm('Carregar dados de exemplo? Isso substituirá os dados atuais.')) return;
+    state = defaultState();
+    state.sellers = [
+      { id: 'demo1', name: 'Maria Silva', phone: '11 98765-4321', active: true },
+      { id: 'demo2', name: 'Ana Santos', phone: '11 91234-5678', active: true }
+    ];
+    state.entries = [
+      { id: 'e1', date: '2025-04-01', sellerId: 'demo1', tipo: 'ssi', quantity: 1, indicatedName: 'João Pedro' },
+      { id: 'e2', date: '2025-04-02', sellerId: 'demo1', tipo: 'mais', quantity: 1, indicatedName: 'Carla Mendes' },
+      { id: 'e3', date: '2025-04-03', sellerId: 'demo2', tipo: 'geap_normal', quantity: 150, indicatedName: 'Qtd: 150' },
+      { id: 'e4', date: '2025-04-05', sellerId: 'demo1', tipo: 'geap_normal', quantity: 200, indicatedName: 'Qtd: 200' }
+    ];
+    saveState();
+    populateSellerSelects();
+    renderAll();
+    alert('Dados de exemplo carregados!');
+  };
+
+  function renderAll() {
+    renderDashboard();
+    renderCalendar();
+    renderEntriesTable();
+    renderSellers();
+    renderSettings();
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  populateSellerSelects();
+  renderNav();
+  renderAll();
+})();
+</script>
+</body>
+</html>
